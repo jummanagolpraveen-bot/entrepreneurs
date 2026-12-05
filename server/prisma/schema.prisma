@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  language     String   @default("en")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  shop Shop?
+
+  @@map("users")
+}
+
+model Shop {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @unique @map("user_id") @db.Uuid
+  name           String
+  type           String
+  customType     String?  @map("custom_type")
+  openingBalance Int      @map("opening_balance")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expenseCategories ExpenseCategory[]
+  customers         Customer[]
+  invoices          Invoice[]
+  expenses          Expense[]
+  offerLogs         OfferLog[]
+
+  @@map("shops")
+}
+
+model ExpenseCategory {
+  id         String    @id @default(uuid()) @db.Uuid
+  shopId     String    @map("shop_id") @db.Uuid
+  name       String
+  color      String
+  systemKey  String?   @map("system_key")
+  archivedAt DateTime? @map("archived_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  shop     Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  expenses Expense[]
+
+  @@index([shopId, archivedAt])
+  @@map("expense_categories")
+}
+
+model Customer {
+  id             String   @id @default(uuid()) @db.Uuid
+  shopId         String   @map("shop_id") @db.Uuid
+  name           String
+  phone          String
+  group          String
+  agreedToOffers Boolean  @default(false) @map("agreed_to_offers")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  shop      Shop       @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  offerLogs OfferLog[]
+
+  @@index([shopId])
+  @@map("customers")
+}
+
+model Invoice {
+  id           String    @id @default(uuid()) @db.Uuid
+  shopId       String    @map("shop_id") @db.Uuid
+  customerName String    @map("customer_name")
+  amount       Int
+  dueDate      String    @map("due_date")
+  note         String?
+  paidAt       DateTime? @map("paid_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, dueDate])
+  @@map("invoices")
+}
+
+model Expense {
+  id            String   @id @default(uuid()) @db.Uuid
+  shopId        String   @map("shop_id") @db.Uuid
+  categoryId    String   @map("category_id") @db.Uuid
+  category      String
+  categoryColor String   @map("category_color")
+  label         String
+  amount        Int
+  date          String
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  shop        Shop            @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  categoryRef ExpenseCategory @relation(fields: [categoryId], references: [id])
+
+  @@index([shopId, date])
+  @@index([shopId, categoryId])
+  @@map("expenses")
+}
+
+model OfferLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  shopId     String   @map("shop_id") @db.Uuid
+  customerId String   @map("customer_id") @db.Uuid
+  message    String
+  sentAt     DateTime @default(now()) @map("sent_at")
+
+  shop     Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, customerId, sentAt])
+  @@map("offer_logs")
+}
