@@ -11,7 +11,12 @@ import { createAuthMiddleware } from '../middleware/auth.js';
 import { createAuthRateLimiter } from '../middleware/rateLimit.js';
 import { validate } from '../middleware/validate.js';
 import type { Repositories } from '../repositories/interfaces.js';
-import { loginSchema, signupSchema, updateMeSchema } from '../schemas/auth.schema.js';
+import {
+  deleteMeSchema,
+  loginSchema,
+  signupSchema,
+  updateMeSchema,
+} from '../schemas/auth.schema.js';
 import {
   createCategorySchema,
   deleteCategoryQuerySchema,
@@ -118,6 +123,12 @@ export function createApiRouter(options: {
     requireAuth,
     validate({ body: updateMeSchema }),
     authCtrl.updateMe,
+  );
+  router.delete(
+    '/auth/me',
+    requireAuth,
+    validate({ body: deleteMeSchema }),
+    authCtrl.deleteMe,
   );
 
   // Shop

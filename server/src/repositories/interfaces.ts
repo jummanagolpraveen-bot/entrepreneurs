@@ -20,6 +20,7 @@ export interface UserRepository {
     data: Omit<User, 'id' | 'createdAt' | 'language'> & { language?: LanguageCode },
   ): Promise<User>;
   updateLanguage(id: string, language: LanguageCode): Promise<User | null>;
+  deleteById(id: string): Promise<boolean>;
 }
 
 export interface ShopRepository {

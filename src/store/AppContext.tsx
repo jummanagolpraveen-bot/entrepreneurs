@@ -39,6 +39,7 @@ interface AppContextValue {
   loginUser: (email: string, password: string) => Promise<void>;
   signupUser: (name: string, email: string, password: string) => Promise<void>;
   logoutUser: () => Promise<void>;
+  deleteAccount: (password: string) => Promise<void>;
   saveShop: (params: {
     name: string;
     type: ShopType;
@@ -300,6 +301,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     resetAllClientState();
   }, [resetAllClientState]);
 
+  const deleteAccount = useCallback(
+    async (password: string) => {
+      await api.deleteAccount(password);
+      resetAllClientState();
+    },
+    [resetAllClientState],
+  );
+
   const saveShop = useCallback(
     async (params: {
       name: string;
@@ -468,6 +477,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         loginUser,
         signupUser,
         logoutUser,
+        deleteAccount,
         saveShop,
         addInvoice,
         payInvoice,

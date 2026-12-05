@@ -6,6 +6,7 @@ import {
   Sun,
   Globe,
   LogOut,
+  Trash2,
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
@@ -13,6 +14,7 @@ import { useApp } from '../store/AppContext';
 import type { LanguageCode, ShopType } from '../types';
 import { translateApiError } from '../utils/errors';
 import { ManageCategoriesSection } from '../components/settings/ManageCategoriesSection';
+import { Modal } from '../components/ui/Modal';
 
 const LANGUAGES: { code: LanguageCode; native: string }[] = [
   { code: 'en', native: 'English' },
@@ -22,8 +24,22 @@ const LANGUAGES: { code: LanguageCode; native: string }[] = [
 
 export function SettingsPage() {
   const { t } = useTranslation();
-  const { user, shop, theme, toggleTheme, language, setLanguage, saveShop, logoutUser } =
-    useApp();
+  const {
+    user,
+    shop,
+    theme,
+    toggleTheme,
+    language,
+    setLanguage,
+    saveShop,
+    logoutUser,
+    deleteAccount,
+  } = useApp();
+
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
   const [name, setName] = useState(shop?.name ?? '');
   const [type, setType] = useState<ShopType>(shop?.type ?? 'clothes');
@@ -85,6 +101,23 @@ export function SettingsPage() {
       setError(translateApiError(err, t));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDeleteAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!deletePassword) {
+      setDeleteError(t('auth.valPassword'));
+      return;
+    }
+    setDeletingAccount(true);
+    setDeleteError(null);
+    try {
+      await deleteAccount(deletePassword);
+    } catch (err) {
+      setDeleteError(translateApiError(err, t));
+    } finally {
+      setDeletingAccount(false);
     }
   };
 
@@ -274,16 +307,72 @@ export function SettingsPage() {
 
       <ManageCategoriesSection />
 
-      <section>
+      <section className="flex flex-wrap items-center gap-3">
         <button
           type="button"
           onClick={logoutUser}
-          className="tap-target w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-5 py-3 text-sm font-bold text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-950/70 transition-colors"
+          className="tap-target w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 px-5 py-3 text-sm font-bold text-stone-800 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
         >
           <LogOut className="w-4 h-4 shrink-0" />
           {t('settings.logout')}
         </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setDeletePassword('');
+            setDeleteError(null);
+            setDeleteModalOpen(true);
+          }}
+          className="tap-target w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-5 py-3 text-sm font-bold text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-950/70 transition-colors"
+        >
+          <Trash2 className="w-4 h-4 shrink-0" />
+          {t('settings.deleteAccount')}
+        </button>
       </section>
+
+      <Modal
+        open={deleteModalOpen}
+        title={t('settings.deleteAccountTitle')}
+        onClose={() => setDeleteModalOpen(false)}
+      >
+        <form onSubmit={handleDeleteAccount} className="space-y-4" noValidate>
+          <p className="text-sm text-stone-600 dark:text-stone-400">
+            {t('settings.deleteAccountDesc')}
+          </p>
+          {deleteError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-3 py-2.5 text-sm text-red-800 dark:text-red-200"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{deleteError}</span>
+            </div>
+          )}
+          <div>
+            <label
+              htmlFor="delete-account-password"
+              className="block text-sm font-semibold text-stone-700 dark:text-stone-300 mb-1.5"
+            >
+              {t('auth.passwordLabel')}
+            </label>
+            <input
+              id="delete-account-password"
+              type="password"
+              value={deletePassword}
+              onChange={(e) => setDeletePassword(e.target.value)}
+              className="tap-target w-full rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 px-3.5 py-2.5 text-base text-stone-900 dark:text-stone-100 focus:border-red-600 focus:outline-none"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={deletingAccount}
+            className="tap-target w-full rounded-xl bg-red-600 px-4 py-3 text-base font-bold text-white hover:bg-red-700 disabled:opacity-60"
+          >
+            {deletingAccount ? t('common.saving') : t('settings.deleteAccountConfirm')}
+          </button>
+        </form>
+      </Modal>
     </div>
   );
 }

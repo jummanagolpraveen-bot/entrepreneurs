@@ -251,7 +251,29 @@
     "reassignTitle": "Reassign expenses",
     "reassignDesc": "{{name}} has existing expenses. Choose another category to move them to before deleting:",
     "reassignBtn": "Move expenses & delete",
-    "logout": "Log out"
+    "logout": "Log out",
+    "deleteAccount": "Delete account",
+    "deleteAccountTitle": "Delete account permanently",
+    "deleteAccountDesc": "This will permanently delete your account, shop, customers, invoices, expenses, and offer logs. Enter your password to confirm.",
+    "deleteAccountConfirm": "Yes, delete my account"
+  },
+  "legal": {
+    "back": "Back to app",
+    "draftBadge": "DRAFT — For lawyer review before commercial launch",
+    "privacyTitle": "Privacy Policy",
+    "termsTitle": "Terms of Service",
+    "privacy": {
+      "dataStored": "What we store: Your name, email address, shop profile (name, type, opening balance), expense records, invoices, and the customer names, phone numbers, and offer consent flags you enter.",
+      "whatsapp": "WhatsApp messages: Cash Runway does not send automated WhatsApp messages on your behalf. Clicking Remind or Send on WhatsApp opens WhatsApp on your own device using a pre-filled wa.me link.",
+      "consent": "Customer consent: Each shop owner is responsible for obtaining a customer's permission before marking them as agreed to offers and for honouring STOP requests.",
+      "deletion": "Deleting your account: You can permanently delete your account and all associated shop data at any time from Settings → Delete account (password confirmation required)."
+    },
+    "terms": {
+      "service": "Cash Runway is a bookkeeping and cash-runway helper for small shop owners. It does not replace a chartered accountant, tax filing, or legal advice.",
+      "consentResponsibility": "You agree to send WhatsApp reminders and weekly offers only to customers who have consented, and to include an opt-out notice.",
+      "records": "You remain the owner of your shop's customer, invoice, and expense records. Keep your password confidential.",
+      "termination": "You may stop using the service and delete all of your stored data at any time from Settings → Delete account."
+    }
   },
   "errors": {
     "UNAUTHORIZED": "Your session expired. Please log in again.",

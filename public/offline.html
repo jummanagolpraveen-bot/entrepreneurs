@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0E6B57" />
+    <title>Offline — Cash Runway</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: #fafaf9;
+        color: #1c1917;
+        text-align: center;
+      }
+      .card {
+        max-width: 380px;
+        background: #ffffff;
+        border: 1px solid #e7e5e4;
+        border-radius: 20px;
+        padding: 28px 24px;
+      }
+      .badge {
+        display: inline-block;
+        background: #0E6B57;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+      }
+      h1 { font-size: 20px; margin: 0 0 8px; }
+      p { font-size: 14px; color: #57534e; line-height: 1.5; margin: 0 0 20px; }
+      button {
+        background: #0E6B57;
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 20px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        min-height: 44px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="badge">Cash Runway</div>
+      <h1>You are offline right now</h1>
+      <p>Please check your mobile data or Wi-Fi connection and try again. Your shop data is safely stored on the server.</p>
+      <button type="button" onclick="window.location.reload()">Try again</button>
+    </main>
+  </body>
+</html>

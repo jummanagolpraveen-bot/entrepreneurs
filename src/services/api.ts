@@ -296,6 +296,14 @@ export async function updateUserLanguage(language: LanguageCode): Promise<User> 
   return mapUser(res.user);
 }
 
+export async function deleteAccount(password: string): Promise<void> {
+  await request<void>('/auth/me', {
+    method: 'DELETE',
+    body: JSON.stringify({ password }),
+  });
+  setToken(null);
+}
+
 // ============================================================================
 // Shop
 // ============================================================================

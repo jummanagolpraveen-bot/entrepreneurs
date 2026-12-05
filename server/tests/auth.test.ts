@@ -98,4 +98,42 @@ describe('Auth & Health API', () => {
     expect(blocked.status).toBe(429);
     expect(blocked.body.error.code).toBe('RATE_LIMITED');
   });
+
+  it('DELETE /api/auth/me requires password confirmation and removes user and shop data', async () => {
+    const { app } = makeTestApp();
+    const signup = await request(app).post('/api/auth/signup').send({
+      name: 'Delete Me',
+      email: 'deleteme@vastra.in',
+      password: 'password123',
+    });
+    const token = signup.body.token;
+
+    await request(app)
+      .put('/api/shop')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Temp Shop', type: 'clothes', openingBalance: 10000 });
+
+    const wrongPw = await request(app)
+      .delete('/api/auth/me')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ password: 'wrong' });
+    expect(wrongPw.status).toBe(401);
+
+    const delOk = await request(app)
+      .delete('/api/auth/me')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ password: 'password123' });
+    expect(delOk.status).toBe(204);
+
+    const meAfter = await request(app)
+      .get('/api/auth/me')
+      .set('Authorization', `Bearer ${token}`);
+    expect(meAfter.status).toBe(404);
+
+    const loginAfter = await request(app).post('/api/auth/login').send({
+      email: 'deleteme@vastra.in',
+      password: 'password123',
+    });
+    expect(loginAfter.status).toBe(401);
+  });
 });

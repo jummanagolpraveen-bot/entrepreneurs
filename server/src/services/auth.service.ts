@@ -83,4 +83,16 @@ export class AuthService {
     }
     return toPublicUser(updated);
   }
+
+  async deleteMe(userId: string, password: string): Promise<void> {
+    const user = await this.users.findById(userId);
+    if (!user) {
+      throw new AppError(404, 'USER_NOT_FOUND', 'User account not found.');
+    }
+    const valid = await bcrypt.compare(password, user.passwordHash);
+    if (!valid) {
+      throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password.');
+    }
+    await this.users.deleteById(userId);
+  }
 }

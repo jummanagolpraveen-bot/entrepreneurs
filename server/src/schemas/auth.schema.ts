@@ -17,3 +17,7 @@ export const loginSchema = z.object({
 export const updateMeSchema = z.object({
   language: z.enum(['en', 'hi', 'kn']),
 });
+
+export const deleteMeSchema = z.object({
+  password: z.string().min(1, 'Password is required.'),
+});

@@ -203,6 +203,15 @@ class PrismaUserRepository implements UserRepository {
       return null;
     }
   }
+
+  async deleteById(id: string): Promise<boolean> {
+    try {
+      await this.prisma.user.delete({ where: { id } });
+      return true;
+    } catch {
+      return false;
+    }
+  }
 }
 
 class PrismaShopRepository implements ShopRepository {

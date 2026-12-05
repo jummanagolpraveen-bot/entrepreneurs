@@ -59,4 +59,17 @@ export class AuthController {
       next(err);
     }
   };
+
+  deleteMe = async (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      await this.authService.deleteMe(req.userId!, req.body.password);
+      res.status(204).send();
+    } catch (err) {
+      next(err);
+    }
+  };
 }

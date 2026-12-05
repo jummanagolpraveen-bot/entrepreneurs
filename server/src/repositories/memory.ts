@@ -72,6 +72,13 @@ export class InMemoryUserRepository implements UserRepository {
     this.items[idx] = updated;
     return updated;
   }
+
+  async deleteById(id: string): Promise<boolean> {
+    const idx = this.items.findIndex((u) => u.id === id);
+    if (idx === -1) return false;
+    this.items.splice(idx, 1);
+    return true;
+  }
 }
 
 export class InMemoryShopRepository implements ShopRepository {

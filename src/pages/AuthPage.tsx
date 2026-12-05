@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Store, ArrowRight, Eye, EyeOff, AlertCircle, Globe } from 'lucide-react';
 import { useApp } from '../store/AppContext';
@@ -223,6 +224,16 @@ export function AuthPage() {
               <ArrowRight className="w-4 h-4 shrink-0" />
             </button>
           </form>
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-stone-600 dark:text-stone-400">
+          <Link to="/privacy" className="hover:underline">
+            {t('legal.privacyTitle')}
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link to="/terms" className="hover:underline">
+            {t('legal.termsTitle')}
+          </Link>
         </div>
       </div>
     </div>
